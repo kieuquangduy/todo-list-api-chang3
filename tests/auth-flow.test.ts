@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
-import request from "supertest";
 import { randomUUID } from "node:crypto";
+import request from "supertest";
+import { describe, expect, it } from "vitest";
 
 import app from "../src/app.js";
 
@@ -14,6 +14,7 @@ describe("Authentication API", () => {
 			.send({ email, password });
 
 		expect(response.status).toBe(201);
+		expect(response.body.status).toBe("success");
 
 		expect(response.body.data.user.email).toBe(email);
 
@@ -81,5 +82,48 @@ describe("Authentication API", () => {
 		});
 
 		expect(response.status).toBe(401);
+	});
+
+	it("should reject login for non-existent user", async () => {
+		const response = await request(app)
+			.post("/api/auth/login")
+			.send({
+				email: `missing-${randomUUID()}@example.com`,
+				password,
+			});
+
+		expect(response.status).toBe(401);
+		expect(response.body.message).toBe("Invalid email or password");
+	});
+
+	it("should reject invalid login payload", async () => {
+		const response = await request(app).post("/api/auth/login").send({
+			email: "not-an-email",
+			password: "",
+		});
+
+		expect(response.status).toBe(400);
+	});
+
+	it("should access /api/auth/me using token from login", async () => {
+		const meEmail = `me-${randomUUID()}@example.com`;
+
+		const registerRes = await request(app).post("/api/auth/register").send({
+			email: meEmail,
+			password,
+		});
+
+		const loginRes = await request(app).post("/api/auth/login").send({
+			email: meEmail,
+			password,
+		});
+
+		const meRes = await request(app)
+			.get("/api/auth/me")
+			.set("Authorization", `Bearer ${loginRes.body.data.accessToken}`);
+
+		expect(meRes.status).toBe(200);
+		expect(meRes.body.status).toBe("success");
+		expect(meRes.body.data.userId).toBe(registerRes.body.data.user.id);
 	});
 });

@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import { env } from "../../config/env.js";
 import { AppError } from "../../shared/errors/app-error.js";
+import { signAccessToken } from "../../shared/security/jwt.js";
 import {
 	comparePassword,
 	hashPassword,
 } from "../../shared/security/password.js";
-import { signAccessToken } from "../../shared/security/jwt.js";
 
 import type { UserRepository } from "../users/user.repository.js";
 import type { User } from "../users/user.types.js";

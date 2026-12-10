@@ -2,7 +2,7 @@ import type { RequestHandler } from "express";
 import type { ParamsDictionary } from "express-serve-static-core";
 
 import { container } from "../../container.js";
-import type { RegisterInput, LoginInput } from "./auth.validation.js";
+import type { LoginInput, RegisterInput } from "./auth.validation.js";
 
 export const register: RequestHandler<
 	ParamsDictionary,
@@ -12,7 +12,7 @@ export const register: RequestHandler<
 	const result = await container.authService.register(req.body);
 
 	res.status(201).json({
-		status: "sucess",
+		status: "success",
 		data: result,
 	});
 };
