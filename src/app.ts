@@ -1,6 +1,7 @@
 import express from "express";
 import { errorHandler } from "./middlewares/error-handler.js";
 import { notFoundMiddleware } from "./middlewares/not-found.js";
+import authRoutes from "./modules/auth/auth.routes.js";
 
 const app = express();
 
@@ -12,6 +13,8 @@ app.get("/health", (_req, res) => {
 		message: "Todo List API is running",
 	});
 });
+
+app.use("/api/auth", authRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorHandler);

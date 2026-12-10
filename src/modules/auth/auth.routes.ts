@@ -1,0 +1,14 @@
+import { validate } from "../../middlewares/validate.js";
+import { loginSchema, registerSchema } from "./auth.validation.js";
+import { login, register, me } from "./auth.controller.js";
+import { Router } from "express";
+import { authenticate } from "../../middlewares/authenticate.js";
+const router = Router();
+
+router.get("/me", authenticate, me);
+
+router.post("/register", validate(registerSchema), register);
+
+router.post("/login", validate(loginSchema), login);
+
+export default router;

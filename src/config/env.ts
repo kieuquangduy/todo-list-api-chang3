@@ -8,6 +8,8 @@ const envSchema = z.object({
 		.default("development"),
 
 	PORT: z.coerce.number().int().positive().default(3000),
+
+	JWT_SECRET: z.string().min(32),
 });
 
 export const env = envSchema.parse(process.env);
